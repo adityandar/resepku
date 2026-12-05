@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:resepku_app/core/index.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class SharedPreferencesLocalStorage implements LocalStorage {
+class SharedPreferencesLocalStorage implements AppLocalStorage {
   SharedPreferencesLocalStorage();
 
   final _prefs = SharedPreferencesAsync();

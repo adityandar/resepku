@@ -1,7 +1,7 @@
 // lib/core/storage/local_storage.dart
 import 'index.dart';
 
-abstract class LocalStorage {
+abstract class AppLocalStorage {
   Future<String?> getString(LocalStorageKey key);
   Future<bool> setString(LocalStorageKey key, String value);
 

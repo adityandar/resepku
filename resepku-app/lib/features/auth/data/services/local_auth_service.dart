@@ -4,7 +4,7 @@ import '../index.dart';
 
 class LocalAuthService {
   Future<UserModel?> getUser() async {
-    final userMap = await di<LocalStorage>().getMap(LocalStorageKey.USER);
+    final userMap = await di<AppLocalStorage>().getMap(LocalStorageKey.USER);
     if (userMap == null) {
       return null;
     }
@@ -12,14 +12,14 @@ class LocalAuthService {
   }
 
   Future<void> setUser(UserModel user) async {
-    await di<LocalStorage>().setMap(LocalStorageKey.USER, user.toJson());
+    await di<AppLocalStorage>().setMap(LocalStorageKey.USER, user.toJson());
   }
 
   Future<String?> getToken() async {
-    return di<LocalStorage>().getString(LocalStorageKey.TOKEN);
+    return di<AppLocalStorage>().getString(LocalStorageKey.TOKEN);
   }
 
   Future<void> setToken(String token) async {
-    await di<LocalStorage>().setString(LocalStorageKey.TOKEN, token);
+    await di<AppLocalStorage>().setString(LocalStorageKey.TOKEN, token);
   }
 }
