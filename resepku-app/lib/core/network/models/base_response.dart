@@ -1,0 +1,40 @@
+import 'package:resepku_app/core/index.dart';
+import 'package:resepku_app/dependencies/dependencies.dart';
+
+class BaseResponse<T> extends Response<T> {
+  BaseResponse._({
+    super.data,
+    required super.requestOptions,
+    super.statusCode,
+    super.statusMessage,
+    super.isRedirect = false,
+    super.redirects = const [],
+    super.extra,
+    super.headers,
+    this.mapData,
+    this.listData,
+  });
+  factory BaseResponse.fromResponse(Response<T> response) {
+    final mapData = response.data is Map
+        ? ValueParser.orNull.map(response.data)
+        : null;
+    final listData = response.data is List
+        ? ValueParser.orNull.list(response.data, (data) => data)
+        : null;
+    return BaseResponse._(
+      data: response.data,
+      requestOptions: response.requestOptions,
+      statusCode: response.statusCode,
+      statusMessage: response.statusMessage,
+      isRedirect: response.isRedirect,
+      redirects: response.redirects,
+      extra: response.extra,
+      headers: response.headers,
+      mapData: mapData,
+      listData: listData,
+    );
+  }
+
+  final Map<String, dynamic>? mapData;
+  final List<dynamic>? listData;
+}
