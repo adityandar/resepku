@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:resepku_app/core/index.dart';
 import 'package:resepku_app/dependencies/dependencies.dart';
-import 'package:resepku_app/shared/components/misc/app_version_text.dart';
 import 'package:resepku_app/shared/index.dart';
 
 class SplashScreen extends StatefulWidget {
