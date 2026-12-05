@@ -119,3 +119,4 @@ if [ "$WITH_GITKEEP" = true ]; then
 fi
 
 echo "Successfully created feature structure '$FEATURE_NAME' (${PASCAL_NAME}Screen) at $FEATURE_DIR"
+echo "Don't forget to add route name and routing"
