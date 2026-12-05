@@ -13,16 +13,22 @@ class AuthInjection {
   }
 
   static Future<void> _initServices() async {
-    di.registerLazySingleton(LocalAuthService.new);
+    di.registerLazySingleton(() => LocalAuthService(di()));
+    di.registerLazySingleton(() => RemoteAuthService(di()));
   }
 
   static Future<void> _initRepositories() async {
-    di.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(di()));
+    di.registerLazySingleton<AuthRepository>(
+      () => AuthRepositoryImpl(di(), di()),
+    );
   }
 
   static Future<void> _initUsecases() async {
     di.registerLazySingleton<GetLocalUserAndToken>(
       () => GetLocalUserAndToken(di()),
+    );
+    di.registerLazySingleton<SetLocalUserAndToken>(
+      () => SetLocalUserAndToken(di()),
     );
   }
 }

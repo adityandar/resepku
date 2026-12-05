@@ -3,8 +3,12 @@ import 'package:resepku_app/core/index.dart';
 import '../index.dart';
 
 class LocalAuthService {
+  final AppLocalStorage storage;
+
+  const LocalAuthService(this.storage);
+
   Future<UserModel?> getUser() async {
-    final userMap = await di<AppLocalStorage>().getMap(LocalStorageKey.USER);
+    final userMap = await storage.getMap(LocalStorageKey.USER);
     if (userMap == null) {
       return null;
     }
@@ -12,14 +16,14 @@ class LocalAuthService {
   }
 
   Future<void> setUser(UserModel user) async {
-    await di<AppLocalStorage>().setMap(LocalStorageKey.USER, user.toJson());
+    await storage.setMap(LocalStorageKey.USER, user.toJson());
   }
 
   Future<String?> getToken() async {
-    return di<AppLocalStorage>().getString(LocalStorageKey.TOKEN);
+    return storage.getString(LocalStorageKey.TOKEN);
   }
 
   Future<void> setToken(String token) async {
-    await di<AppLocalStorage>().setString(LocalStorageKey.TOKEN, token);
+    await storage.setString(LocalStorageKey.TOKEN, token);
   }
 }
