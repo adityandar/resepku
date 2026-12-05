@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:resepku_app/app/index.dart';
 
-void main() {
+Future<void> main() async {
+  await RegisterDi.init();
   runApp(const MainApp());
 }
