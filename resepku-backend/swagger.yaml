@@ -1,0 +1,671 @@
+openapi: 3.0.3
+info:
+  title: ResepKu API
+  version: 1.0.0
+  description: >
+    REST API MVP untuk aplikasi mobile ResepKu (Flutter).
+    Mendukung autentikasi JWT, pencarian & filter resep, upload foto multipart,
+    favorit, dan daftar belanja.
+
+servers:
+  - url: http://localhost:3000
+    description: Local Development Server
+  - url: http://10.0.2.2:3000
+    description: Android Emulator Host
+
+tags:
+  - name: System
+    description: Health check server
+  - name: Auth
+    description: Registrasi, login, dan profil pengguna
+  - name: Recipes
+    description: Eksplorasi, detail, CRUD resep, dan favorit
+  - name: Shopping List
+    description: Manajemen daftar belanja bahan masakan
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Masukkan JWT token yang didapat dari endpoint /api/auth/login
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Chef Demo
+        email:
+          type: string
+          format: email
+          example: demo@resepku.app
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        user:
+          $ref: '#/components/schemas/User'
+
+    Ingredient:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Bawang Putih
+        quantity:
+          type: number
+          nullable: true
+          example: 3
+        unit:
+          type: string
+          example: siung
+
+    CookingStep:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        step_number:
+          type: integer
+          example: 1
+        instruction:
+          type: string
+          example: Tumis bawang putih hingga harum selama 2 menit.
+        timer_seconds:
+          type: integer
+          nullable: true
+          example: 120
+
+    Recipe:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          nullable: true
+        title:
+          type: string
+          example: Nasi Goreng Kampung Spesial
+        description:
+          type: string
+          example: Nasi goreng gurih aroma terasi bakar dan bawang putih geprek.
+        category:
+          type: string
+          enum: [Sarapan, Makan Siang, Makan Malam, Camilan, Minuman]
+          example: Sarapan
+        prep_time_minutes:
+          type: integer
+          example: 10
+        cook_time_minutes:
+          type: integer
+          example: 12
+        default_servings:
+          type: integer
+          example: 2
+        image_url:
+          type: string
+          nullable: true
+          example: http://localhost:3000/uploads/sample.jpg
+        is_pre_seeded:
+          type: boolean
+          example: true
+        is_favorite:
+          type: boolean
+          example: false
+        created_at:
+          type: string
+          format: date-time
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ingredient'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/CookingStep'
+
+    ShoppingItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Daging ayam potong
+        amount_label:
+          type: string
+          example: 500 gr
+        source_recipe_title:
+          type: string
+          nullable: true
+          example: Ayam Kecap Mentega
+        is_checked:
+          type: boolean
+          example: false
+        created_at:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Pesan error deskriptif
+
+paths:
+  /api/health:
+    get:
+      tags: [System]
+      summary: Cek status server API
+      responses:
+        '200':
+          description: Server berjalan normal
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Registrasi akun baru
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name:
+                  type: string
+                  example: Aditya
+                email:
+                  type: string
+                  format: email
+                  example: aditya@example.com
+                password:
+                  type: string
+                  minLength: 6
+                  example: rahasia123
+      responses:
+        '201':
+          description: Registrasi berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validasi input gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Email sudah terdaftar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login pengguna (Gunakan akun demo@resepku.app / password123)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: demo@resepku.app
+                password:
+                  type: string
+                  example: password123
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Kredensial salah
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Ambil informasi user yang sedang login
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profil user aktif
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized
+
+  /api/recipes:
+    get:
+      tags: [Recipes]
+      summary: Daftar semua resep dengan pencarian & filter
+      security:
+        - {}
+        - BearerAuth: []
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Kata kunci judul resep atau nama bahan (misal "ayam")
+        - in: query
+          name: category
+          schema:
+            type: string
+            enum: [Semua, Sarapan, Makan Siang, Makan Malam, Camilan, Minuman]
+          description: Filter kategori masakan
+        - in: query
+          name: maxCookTime
+          schema:
+            type: integer
+          description: Maksimal waktu masak dalam menit (misal 15 atau 30)
+      responses:
+        '200':
+          description: Daftar resep berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Recipe'
+
+    post:
+      tags: [Recipes]
+      summary: Buat resep baru (mendukung upload gambar)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, category, cook_time_minutes, ingredients, steps]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: File foto resep (JPG/PNG, maks 5MB)
+                title:
+                  type: string
+                  example: Tahu Crispy Cabai Garam
+                description:
+                  type: string
+                  example: Tahu goreng renyah tumis bawang putih dan cabai rawit.
+                category:
+                  type: string
+                  example: Camilan
+                prep_time_minutes:
+                  type: integer
+                  example: 10
+                cook_time_minutes:
+                  type: integer
+                  example: 15
+                default_servings:
+                  type: integer
+                  example: 2
+                ingredients:
+                  type: string
+                  description: JSON array string daftar bahan
+                  example: '[{"name":"Tahu putih","quantity":5,"unit":"buah"},{"name":"Tepung maizena","quantity":4,"unit":"sdm"},{"name":"Garam","quantity":null,"unit":"secukupnya"}]'
+                steps:
+                  type: string
+                  description: JSON array string langkah memasak
+                  example: '[{"instruction":"Potong dadu tahu lalu balur maizena.","timer_seconds":null},{"instruction":"Goreng tahu hingga kering keemasan.","timer_seconds":300}]'
+      responses:
+        '201':
+          description: Resep berhasil dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Recipe'
+        '400':
+          description: Field wajib tidak lengkap
+        '401':
+          description: Unauthorized
+
+  /api/recipes/favorites/list:
+    get:
+      tags: [Recipes]
+      summary: Daftar resep yang ditandai favorit oleh user
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Daftar resep favorit
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Recipe'
+        '401':
+          description: Unauthorized
+
+  /api/recipes/{id}:
+    get:
+      tags: [Recipes]
+      summary: Detail lengkap satu resep
+      security:
+        - {}
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Detail resep ditemukan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Recipe'
+        '404':
+          description: Resep tidak ditemukan
+
+    put:
+      tags: [Recipes]
+      summary: Edit resep buatan sendiri
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                image:
+                  type: string
+                  format: binary
+                title:
+                  type: string
+                description:
+                  type: string
+                category:
+                  type: string
+                prep_time_minutes:
+                  type: integer
+                cook_time_minutes:
+                  type: integer
+                default_servings:
+                  type: integer
+                ingredients:
+                  type: string
+                  description: JSON array string (opsional, menimpa daftar bahan lama)
+                steps:
+                  type: string
+                  description: JSON array string (opsional, menimpa langkah lama)
+      responses:
+        '200':
+          description: Resep berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Recipe'
+        '403':
+          description: Bukan pemilik resep atau resep bawaan sistem
+        '404':
+          description: Resep tidak ditemukan
+
+    delete:
+      tags: [Recipes]
+      summary: Hapus resep buatan sendiri
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Resep dihapus
+        '403':
+          description: Bukan pemilik resep
+        '404':
+          description: Resep tidak ditemukan
+
+  /api/recipes/{id}/favorite:
+    post:
+      tags: [Recipes]
+      summary: Toggle status favorit pada suatu resep
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status favorit terbaru
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  is_favorite:
+                    type: boolean
+                    example: true
+        '404':
+          description: Resep tidak ditemukan
+
+  /api/shopping-list:
+    get:
+      tags: [Shopping List]
+      summary: Ambil seluruh daftar belanja user
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Daftar item belanja
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ShoppingItem'
+
+    post:
+      tags: [Shopping List]
+      summary: Tambah item belanja (mendukung 1 item atau bulk array dari detail resep)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [name]
+                  properties:
+                    name:
+                      type: string
+                      example: Minyak Goreng
+                    amount_label:
+                      type: string
+                      example: 1 liter
+                    source_recipe_title:
+                      type: string
+                      nullable: true
+                - type: object
+                  required: [items]
+                  properties:
+                    items:
+                      type: array
+                      items:
+                        type: object
+                        required: [name]
+                        properties:
+                          name:
+                            type: string
+                            example: Daging ayam potong
+                          amount_label:
+                            type: string
+                            example: 500 gr
+                          source_recipe_title:
+                            type: string
+                            example: Ayam Kecap Mentega
+      responses:
+        '201':
+          description: Item belanja berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ShoppingItem'
+        '400':
+          description: Input tidak valid
+
+  /api/shopping-list/{id}/toggle:
+    patch:
+      tags: [Shopping List]
+      summary: Toggle status centang (sudah dibeli / belum)
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Status centang berhasil diubah
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  is_checked:
+                    type: boolean
+        '404':
+          description: Item tidak ditemukan
+
+  /api/shopping-list/checked:
+    delete:
+      tags: [Shopping List]
+      summary: Hapus semua item belanja yang sudah dicentang
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Jumlah item yang dihapus
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted_count:
+                    type: integer
+                    example: 3
+
+  /api/shopping-list/{id}:
+    delete:
+      tags: [Shopping List]
+      summary: Hapus satu item belanja
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Item berhasil dihapus
+        '404':
+          description: Item tidak ditemukan

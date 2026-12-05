@@ -1,0 +1,13 @@
+services:
+  resepku-api:
+    build: .
+    container_name: resepku-api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=resepku_weekend_secret_key_2026
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
