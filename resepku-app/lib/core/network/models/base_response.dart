@@ -13,6 +13,7 @@ class BaseResponse<T> extends Response<T> {
     super.headers,
     this.mapData,
     this.listData,
+    this.errorData,
   });
   factory BaseResponse.fromResponse(Response<T> response) {
     final mapData = response.data is Map
@@ -21,6 +22,8 @@ class BaseResponse<T> extends Response<T> {
     final listData = response.data is List
         ? ValueParser.orNull.list(response.data, (data) => data)
         : null;
+    final errorData = mapData?['error'];
+
     return BaseResponse._(
       data: response.data,
       requestOptions: response.requestOptions,
@@ -32,9 +35,11 @@ class BaseResponse<T> extends Response<T> {
       headers: response.headers,
       mapData: mapData,
       listData: listData,
+      errorData: errorData,
     );
   }
 
   final Map<String, dynamic>? mapData;
   final List<dynamic>? listData;
+  final String? errorData;
 }

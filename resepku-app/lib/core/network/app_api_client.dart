@@ -1,7 +1,7 @@
-import 'package:resepku_app/core/network/interceptors/auth_interceptor.dart';
 import 'package:resepku_app/dependencies/dependencies.dart';
 
 import '../index.dart';
+import 'interceptors/index.dart';
 
 class AppApiClient {
   AppApiClient() {
@@ -19,6 +19,7 @@ class AppApiClient {
         () => di<AppLocalStorage>().getString(LocalStorageKey.TOKEN),
       ),
       di<AppAlice>().getDioInterceptor(),
+      ErrorInterceptor(),
     ]);
   }
 
