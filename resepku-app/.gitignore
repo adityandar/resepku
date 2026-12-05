@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Generated Files
+*.gen.dart
+*.g.dart
+*.freezed.dart
