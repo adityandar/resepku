@@ -1,8 +1,8 @@
 import 'package:resepku_app/dependencies/dependencies.dart';
 import 'package:resepku_app/features/index.dart';
 
-part 'events/session_cubit_event.dart';
 part 'session_cubit.freezed.dart';
+part 'session_cubit_event.dart';
 part 'session_state.dart';
 
 class SessionCubit extends Cubit<SessionState>
