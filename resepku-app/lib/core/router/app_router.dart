@@ -10,5 +10,6 @@ final router = GoRouter(
       builder: (context, state) => SplashScreen(),
     ),
     GoRoute(path: AppRoutes.login, builder: (context, state) => LoginScreen()),
+    GoRoute(path: AppRoutes.home, builder: (context, state) => HomeScreen()),
   ],
 );
