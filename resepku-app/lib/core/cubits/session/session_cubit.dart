@@ -7,15 +7,35 @@ part 'session_state.dart';
 
 class SessionCubit extends Cubit<SessionState>
     with BlocPresentationMixin<SessionState, SessionCubitEvent> {
-  SessionCubit() : super(SessionState(authStatus: Unauthenticated()));
+  SessionCubit(this.repository, this.getLocalUserAndToken)
+    : super(SessionState(authStatus: Unauthenticated()));
+
+  final AuthRepository repository;
+  final GetLocalUserAndToken getLocalUserAndToken;
 
   Future<void> load() async {
-    await Future<void>.delayed(Duration(seconds: 3));
-    emit(
-      state.copyWith(
-        authStatus: Authenticated(User(name: 'Adit', email: 'adit@mail.com')),
-      ),
+    final res = await getLocalUserAndToken();
+    res.fold(
+      ifLeft: (l) => _setToUnauthenticated(),
+      ifRight: (userAndToken) async {
+        if (userAndToken == null) {
+          _setToUnauthenticated();
+          return;
+        }
+
+        emit(
+          state.copyWith(
+            authStatus: Authenticated(userAndToken.user),
+            token: userAndToken.token,
+          ),
+        );
+        emitPresentation(const ChangedToAuthenticated());
+      },
     );
-    emitPresentation(const ChangedToAuthenticated());
+  }
+
+  void _setToUnauthenticated() {
+    emit(state.copyWith(authStatus: Unauthenticated(), token: ''));
+    emitPresentation(ChangedToUnauthenticated());
   }
 }
