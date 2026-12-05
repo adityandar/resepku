@@ -17,16 +17,19 @@ dependencies:
   flutter:
     sdk: flutter
 
+  alice_lightweight: ^3.12.0
   bloc_presentation: ^1.1.2+3
   cupertino_icons: ^1.0.8
   dart_either: ^2.5.0
+  dio: ^5.11.1
   flutter_bloc: ^9.1.2
   flutter_svg: ^2.5.1
+  freezed_annotation: ^3.1.0
   gap: ^3.1.0
   get_it: ^9.3.0
   go_router: ^18.1.5
-  freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
+  package_info_plus: ^10.2.2
   shared_preferences: ^2.5.6
 
 # ----

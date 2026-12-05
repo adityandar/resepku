@@ -1,7 +1,12 @@
+export 'package:alice_lightweight/alice.dart';
+export 'package:alice_lightweight/core/alice_dio_interceptor.dart';
 export 'package:bloc_presentation/bloc_presentation.dart';
+export 'package:dart_either/dart_either.dart';
+export 'package:dio/dio.dart';
 export 'package:flutter_bloc/flutter_bloc.dart';
 export 'package:freezed_annotation/freezed_annotation.dart';
 export 'package:gap/gap.dart';
 export 'package:get_it/get_it.dart';
 export 'package:go_router/go_router.dart';
+export 'package:package_info_plus/package_info_plus.dart';
 export 'package:shared_preferences/shared_preferences.dart';
