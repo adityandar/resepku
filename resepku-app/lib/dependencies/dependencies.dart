@@ -11,3 +11,4 @@ export 'package:get_it/get_it.dart';
 export 'package:go_router/go_router.dart';
 export 'package:package_info_plus/package_info_plus.dart';
 export 'package:shared_preferences/shared_preferences.dart';
+export 'package:very_good_infinite_list/very_good_infinite_list.dart';

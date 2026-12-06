@@ -1,21 +1,15 @@
 PODS:
   - Flutter (1.0.0)
-  - is_valid (0.0.1):
-    - Flutter
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
-  - is_valid (from `.symlinks/plugins/is_valid/ios`)
 
 EXTERNAL SOURCES:
   Flutter:
     :path: Flutter
-  is_valid:
-    :path: ".symlinks/plugins/is_valid/ios"
 
 SPEC CHECKSUMS:
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
-  is_valid: 89ce9b9b41ee9a4a596669f35f626a31877a6b9d
 
 PODFILE CHECKSUM: 3ba3a73b1b12adcf321a227a745625fe0888cc82
 
