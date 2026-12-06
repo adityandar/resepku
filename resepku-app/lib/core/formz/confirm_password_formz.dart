@@ -20,7 +20,7 @@ class ConfirmPasswordFormz
   @override
   ConfirmPasswordFormzError? validator(String value) {
     if (value != password) {
-      ConfirmPasswordFormzError.notMatch;
+      return ConfirmPasswordFormzError.notMatch;
     }
 
     return null;
