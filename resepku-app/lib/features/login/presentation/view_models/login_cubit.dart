@@ -3,11 +3,10 @@ import 'package:resepku_app/dependencies/dependencies.dart';
 import 'package:resepku_app/features/index.dart';
 
 part 'login_cubit.freezed.dart';
-part 'login_cubit_event.dart';
 part 'login_state.dart';
 
 class LoginCubit extends Cubit<LoginState>
-    with BlocPresentationMixin<LoginState, LoginCubitEvent> {
+    with BlocPresentationMixin<LoginState, FormSubmissionEvent> {
   LoginCubit(this._repository, this._setLocalUserAndToken)
     : super(
         LoginState(
@@ -28,6 +27,9 @@ class LoginCubit extends Cubit<LoginState>
     emit(state.copyWith(password: PasswordFormz.dirty(value: value)));
   }
 
+  void changeObscure() =>
+      emit(state.copyWith(obscurePassword: !state.obscurePassword));
+
   Future<void> submitLogin() async {
     if (!Formz.validate([state.email, state.password])) {
       emitPresentation(FormStillInvalid());
@@ -35,21 +37,18 @@ class LoginCubit extends Cubit<LoginState>
     }
 
     emit(state.copyWith(submitState: DataLoading()));
-    final result = await _repository.login(
-      email: state.email.value,
-      password: state.password.value,
-    );
+    final result = await _repository
+        .login(email: state.email.value, password: state.password.value)
+        .thenFlatMapEither(_setLocalUserAndToken.call);
 
     result.fold(
       ifLeft: (l) {
-        emit(state.copyWith(submitState: DataInitial()));
-        emitPresentation(LoginFailed(l.message));
+        emitPresentation(SubmissionFailed(l.message));
       },
       ifRight: (result) async {
-        await _setLocalUserAndToken.call(result);
-        emit(state.copyWith(submitState: DataSuccess(null)));
-        di<SessionCubit>().load();
+        emitPresentation(SubmissionSuccess());
       },
     );
+    emit(state.copyWith(submitState: DataInitial()));
   }
 }

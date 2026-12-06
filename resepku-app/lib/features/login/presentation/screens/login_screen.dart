@@ -22,36 +22,52 @@ class LoginView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocPresentationListener<LoginCubit, LoginCubitEvent>(
-      listener: LoginEventListener.listen,
+    return BlocPresentationListener<LoginCubit, FormSubmissionEvent>(
+      listener: (context, event) => FormSubmissionEventListener.listen(
+        context,
+        event,
+        onSuccess: di<SessionCubit>().load,
+      ),
       child: Scaffold(
         appBar: AppBar(title: Text('Login')),
-        bottomNavigationBar: Column(
-          mainAxisSize: .min,
-          children: [AppVersionText(), Gap(AppSpacing.lg)],
-        ),
+        bottomNavigationBar: AppVersionText.bottomScreen(),
         body: SingleChildScrollView(
           padding: AppSpacing.screenPadding,
           child: Column(
+            spacing: AppSpacing.md,
             children: [
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Email'),
+              RspTextFormField(
+                labelText: 'Email',
                 onChanged: context.read<LoginCubit>().onEmailChanged,
                 forceErrorText: context.select<LoginCubit, String?>(
                   (c) => c.state.email.displayErrorText,
                 ),
               ),
-              TextFormField(
-                decoration: InputDecoration(labelText: 'Password'),
+              RspTextFormField(
+                labelText: 'Password',
                 onChanged: context.read<LoginCubit>().onPasswordChanged,
+                obscurable: true,
+                obscureText: context.select<LoginCubit, bool>(
+                  (c) => c.state.obscurePassword,
+                ),
+                changeObscure: context.read<LoginCubit>().changeObscure,
                 forceErrorText: context.select<LoginCubit, String?>(
                   (c) => c.state.password.displayErrorText,
                 ),
               ),
-              Gap(AppSpacing.xxl),
+              Gap(AppSpacing.xl),
               RspElevatedButton(
                 onPressed: context.read<LoginCubit>().submitLogin,
+                loading: context.select<LoginCubit, bool>(
+                  (cubit) => cubit.state.submitState.isLoading,
+                ),
                 label: 'Login',
+              ),
+              TextButton(
+                onPressed: () {
+                  context.push(AppRoutes.register);
+                },
+                child: Text('Don\'t have an Account? Sign up here'),
               ),
             ],
           ),
