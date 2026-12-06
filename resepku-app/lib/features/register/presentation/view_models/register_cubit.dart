@@ -80,7 +80,7 @@ class RegisterCubit extends Cubit<RegisterState>
 
   ConfirmPasswordFormz _confirmPassword(String value) =>
       value.isEmpty && state.confirmPassword.isPure
-      ? ConfirmPasswordFormz.dirty(value: value, password: state.password.value)
+      ? ConfirmPasswordFormz.pure(password: state.password.value)
       : ConfirmPasswordFormz.dirty(
           value: value,
           password: state.password.value,
