@@ -8,7 +8,7 @@ class SetLocalUserAndToken {
 
   final AuthRepository repository;
 
-  Future<Either<BaseException, void>> call(UserAndToken userAndToken) {
+  Future<Either<BaseException, void>> call(UserAndToken userAndToken) async {
     return repository
         .setLocalToken(userAndToken.token)
         .thenFlatMapEither((_) => repository.setLocalUser(userAndToken.user));

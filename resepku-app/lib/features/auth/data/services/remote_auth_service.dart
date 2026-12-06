@@ -18,4 +18,21 @@ class RemoteAuthService {
 
     return UserAndTokenModel.fromJson(res.mapData!);
   }
+
+  Future<UserAndTokenModel> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final res = await _client.post(
+      'auth/register',
+      data: <String, dynamic>{
+        'name': name,
+        'email': email,
+        'password': password,
+      },
+    );
+
+    return UserAndTokenModel.fromJson(res.mapData!);
+  }
 }

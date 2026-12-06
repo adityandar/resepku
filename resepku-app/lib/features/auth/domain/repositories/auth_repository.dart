@@ -8,9 +8,18 @@ abstract class AuthRepository {
     required String email,
     required String password,
   });
+  Future<Either<BaseException, UserAndToken>> register({
+    required String name,
+    required String email,
+    required String password,
+  });
+
   Future<Either<BaseException, String?>> getLocalToken();
   Future<Either<BaseException, User?>> getLocalUser();
 
   Future<Either<BaseException, void>> setLocalToken(String token);
   Future<Either<BaseException, void>> setLocalUser(User user);
+
+  Future<Either<BaseException, void>> removeLocalToken();
+  Future<Either<BaseException, void>> removeLocalUser();
 }

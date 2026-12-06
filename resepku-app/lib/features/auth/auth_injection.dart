@@ -30,5 +30,8 @@ class AuthInjection {
     di.registerLazySingleton<SetLocalUserAndToken>(
       () => SetLocalUserAndToken(di()),
     );
+    di.registerLazySingleton<RemoveLocalUserAndToken>(
+      () => RemoveLocalUserAndToken(di()),
+    );
   }
 }

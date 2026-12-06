@@ -19,11 +19,19 @@ class LocalAuthService {
     await storage.setMap(LocalStorageKey.USER, user.toJson());
   }
 
+  Future<void> removeUser() async {
+    await storage.remove(LocalStorageKey.USER);
+  }
+
   Future<String?> getToken() async {
     return storage.getString(LocalStorageKey.TOKEN);
   }
 
   Future<void> setToken(String token) async {
     await storage.setString(LocalStorageKey.TOKEN, token);
+  }
+
+  Future<void> removeToken() async {
+    await storage.remove(LocalStorageKey.TOKEN);
   }
 }

@@ -10,6 +10,26 @@ class AuthRepositoryImpl implements AuthRepository {
   final RemoteAuthService _remoteService;
 
   @override
+  Future<Either<BaseException, void>> removeLocalToken() async {
+    return Either.tryCatchAsync(
+      action: () async {
+        return _localService.removeToken();
+      },
+      errorMapper: ExceptionWrapper().call,
+    );
+  }
+
+  @override
+  Future<Either<BaseException, void>> removeLocalUser() async {
+    return Either.tryCatchAsync(
+      action: () async {
+        return _localService.removeUser();
+      },
+      errorMapper: ExceptionWrapper().call,
+    );
+  }
+
+  @override
   Future<Either<BaseException, void>> setLocalToken(String token) async {
     return Either.tryCatchAsync(
       action: () async {
@@ -59,6 +79,26 @@ class AuthRepositoryImpl implements AuthRepository {
     return Either.tryCatchAsync(
       action: () async {
         final userAndToken = await _remoteService.login(
+          email: email,
+          password: password,
+        );
+
+        return userAndToken.toUserAndToken();
+      },
+      errorMapper: ExceptionWrapper().call,
+    );
+  }
+
+  @override
+  Future<Either<BaseException, UserAndToken>> register({
+    required String name,
+    required String email,
+    required String password,
+  }) {
+    return Either.tryCatchAsync(
+      action: () async {
+        final userAndToken = await _remoteService.register(
+          name: name,
           email: email,
           password: password,
         );
