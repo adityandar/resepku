@@ -1,3 +1,4 @@
+import 'package:resepku_app/core/index.dart';
 import 'package:resepku_app/dependencies/dependencies.dart';
 
 enum EmailFormzError {
