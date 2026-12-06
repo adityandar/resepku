@@ -1,6 +1,7 @@
 export 'cubits/index.dart';
 export 'di/index.dart';
 export 'env/index.dart';
+export 'events/index.dart';
 export 'exceptions/index.dart';
 export 'formz/index.dart';
 export 'network/index.dart';
