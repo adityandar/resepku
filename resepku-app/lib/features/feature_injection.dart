@@ -1,5 +1,7 @@
 import 'auth/auth_injection.dart';
+import 'home/home_injection.dart';
 import 'login/login_injection.dart';
+import 'recipe/recipe_injection.dart';
 import 'register/register_injection.dart';
 
 class FeatureInjection {
@@ -10,6 +12,8 @@ class FeatureInjection {
       AuthInjection.init(),
       LoginInjection.init(),
       RegisterInjection.init(),
+      RecipeInjection.init(),
+      HomeInjection.init(),
     ]);
   }
 }
