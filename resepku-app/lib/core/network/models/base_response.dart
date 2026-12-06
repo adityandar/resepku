@@ -1,4 +1,5 @@
 import 'package:resepku_app/core/index.dart';
+import 'package:resepku_app/core/network/models/list_map_response.dart';
 import 'package:resepku_app/dependencies/dependencies.dart';
 
 class BaseResponse<T> extends Response<T> {
@@ -13,6 +14,7 @@ class BaseResponse<T> extends Response<T> {
     super.headers,
     this.mapData,
     this.listData,
+    this.listMapData,
     this.errorData,
   });
   factory BaseResponse.fromResponse(Response<T> response) {
@@ -22,6 +24,7 @@ class BaseResponse<T> extends Response<T> {
     final listData = response.data is List
         ? ValueParser.orNull.list(response.data, (data) => data)
         : null;
+    final listMapData = ListMapResponse.fromJson(mapData);
     final errorData = mapData?['error'];
 
     return BaseResponse._(
@@ -35,11 +38,13 @@ class BaseResponse<T> extends Response<T> {
       headers: response.headers,
       mapData: mapData,
       listData: listData,
+      listMapData: listMapData.data,
       errorData: errorData,
     );
   }
 
   final Map<String, dynamic>? mapData;
   final List<dynamic>? listData;
+  final List<Map<String, dynamic>>? listMapData;
   final String? errorData;
 }
