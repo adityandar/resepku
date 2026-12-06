@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:resepku_app/core/index.dart';
+import 'package:resepku_app/dependencies/dependencies.dart';
+import 'package:resepku_app/shared/index.dart';
 
 class AppVersionText extends StatefulWidget {
   const new({super.key});
+
+  static Widget bottomScreen() {
+    return Column(
+      mainAxisSize: .min,
+      children: [AppVersionText(), Gap(AppSpacing.lg)],
+    );
+  }
 
   @override
   State<AppVersionText> createState() => _AppVersionTextState();
