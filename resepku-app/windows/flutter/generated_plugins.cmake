@@ -3,7 +3,6 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  is_valid
   share_plus
   url_launcher_windows
 )

@@ -9,6 +9,5 @@ export 'package:freezed_annotation/freezed_annotation.dart';
 export 'package:gap/gap.dart';
 export 'package:get_it/get_it.dart';
 export 'package:go_router/go_router.dart';
-export 'package:is_valid/is_valid.dart';
 export 'package:package_info_plus/package_info_plus.dart';
 export 'package:shared_preferences/shared_preferences.dart';
